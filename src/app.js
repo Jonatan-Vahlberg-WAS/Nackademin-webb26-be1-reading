@@ -5,10 +5,11 @@ import { logRequest } from './middlewares/logger.js';
 import { booksRouter } from './routes/books.js';
 import { loansRouter } from './routes/loans.js';
 import { reviewsRouter } from './routes/reviews.js';
+import { openingHoursRouter } from './routes/openingHours.js';
 
 /**
  * Build the Express application (routes + middleware) without listening.
- * Lesson 3: most resources live in route files mounted with app.use.
+ * Lesson 3 end state: health inline; resources mounted from route files.
  *
  * @returns {express.Application}
  */
@@ -21,7 +22,7 @@ export function createApp() {
     // Custom middleware: log every request, then continue
     app.use(logRequest);
 
-    // Health stays inline (small, not a lesson-3 extraction target)
+    // Health stays inline (small probe)
     app.get('/health', (req, res) => {
         res.status(200).json({
             status: 'ok',
@@ -31,17 +32,8 @@ export function createApp() {
         });
     });
 
-    // Opening-hours still inline here; a later lesson-3 commit moves it to a route file
-    // (activation parallel: extract openingHours router).
-    app.get('/api/v1/opening-hours', (req, res) => {
-        res.status(200).json({
-            weekday: '07:00 - 17:00',
-            saturday: '08:00 - 15:00',
-            sunday: 'Closed',
-        });
-    });
-
-    // Mounted routers — each file owns its URL prefix
+    // Route files — each mount path prefixes the router’s routes
+    app.use('/api/v1/opening-hours', openingHoursRouter);
     app.use('/api/v1/books', booksRouter);
     // Nested reviews (homework facit): mergeParams so :bookId is visible inside the router
     app.use('/api/v1/books/:bookId/reviews', reviewsRouter);
