@@ -21,7 +21,7 @@ const books = [
 let nextId = 11;
 
 /**
- * Get all books (full list, no filtering yet — that arrives in a later lesson).
+ * Get all books (list filtering via query happens in the books router).
  * @returns {Array<Object>}
  */
 export function getBooks() {
@@ -51,9 +51,9 @@ export function createBook(book) {
 }
 
 /**
- * Replace title/author on an existing book. The path id always wins over body.id.
+ * Update fields on an existing book. The path id always wins over body.id.
  * @param {number} id - Id from the URL
- * @param {{ title: string, author: string }} book - Fields from the request body
+ * @param {Object} book - Fields from the request body (may be partial after Zod)
  * @returns {Object|null} Updated book, or null if id was not found
  */
 export function updateBook(id, book) {
