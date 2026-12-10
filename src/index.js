@@ -8,7 +8,7 @@ console.log(`Process id: ${process.pid}`);
 console.log(`Configured port: ${env.port}`);
 
 /**
- * Entry point for the Library API (lesson 2 end state).
+ * Entry point for the Library API (lesson 3 end state).
  * Lesson 1 used fetch() to *call* an API; here this process *is* the API.
  */
 const app = createApp();

@@ -61,7 +61,8 @@ else
 fi
 
 check GET /api/v1/books/1/reviews 200
-check POST /api/v1/books/1/reviews 201 '{"bookId":1,"userId":1,"review":"Worth reading","rating":5}'
+check POST /api/v1/books/1/reviews 201 '{"author":"Alex","rating":5,"comment":"Worth reading"}'
+check POST /api/v1/books/1/reviews 400 '{"author":"","rating":5,"comment":"bad"}'
 
 check GET /api/v1/loans 200
 check POST /api/v1/loans 201 '{"bookId":1,"userId":1}'

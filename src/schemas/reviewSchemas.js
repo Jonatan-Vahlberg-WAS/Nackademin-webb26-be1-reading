@@ -1,9 +1,12 @@
-import { z } from "zod";
+import { z } from 'zod';
 
-// A schema for creating a new review
+/**
+ * Review POST body (homework facit).
+ * Café: { author, rating, comment } — menuId comes from the URL only.
+ * Same body shape here; bookId comes from :bookId via mergeParams.
+ */
 export const createReviewSchema = z.object({
-    bookId: z.number().int().positive("Book ID is required"),
-    userId: z.number().int().positive("User ID is required"),
-    review: z.string().min(1, "Review is required"),
-    rating: z.number().int().positive("Rating is required"),
+    author: z.string().trim().min(1, 'author must be a non-empty string'),
+    rating: z.number().int().min(1).max(5),
+    comment: z.string(),
 });

@@ -1,13 +1,10 @@
-import { z } from "zod";
+import { z } from 'zod';
 
-// A schema for creating a new loan
+/**
+ * Zod schema for loans POST (carried resource from lesson-2 homework).
+ * Café parallel would validate /orders the same way once Zod exists.
+ */
 export const createLoanSchema = z.object({
-    bookId: z.number().int().positive("Book ID is required"),
-    userId: z.number().int().positive("User ID is required"),
-});
-
-// A schema for updating a loan
-export const updateLoanSchema = z.object({
-    bookId: z.number().int().positive("Book ID is required").optional(),
-    userId: z.number().int().positive("User ID is required").optional(),
+    bookId: z.number().int().positive('bookId must be a positive integer'),
+    userId: z.number().int().positive('userId must be a positive integer'),
 });

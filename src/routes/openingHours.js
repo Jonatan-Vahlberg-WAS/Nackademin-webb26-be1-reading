@@ -1,8 +1,8 @@
 import { Router } from 'express';
 
 /**
- * Activation-style extraction: opening-hours in its own route file
- * (café parallel: openingHoursRoutes mounted at /opening-hours).
+ * Opening-hours router — activation-B parallel (café: openingHoursRoutes at /opening-hours).
+ * Mounted at `/api/v1/opening-hours` in app.js → `router.get('/')` becomes that full path.
  */
 const router = Router();
 

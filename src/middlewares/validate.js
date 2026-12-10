@@ -1,57 +1,63 @@
 /**
- * Validate the request body against the given schema
- * @param {import('zod').ZodType} schema - The schema to validate the request body against
- * @returns {import('express').RequestHandler} - The middleware function
+ * Hand-rolled Zod middleware (lesson 3 end state).
+ * Café parallel: src/middleware/validate.js with the same two helpers.
+ *
+ * Pattern: a function that *returns* a middleware. You call validateBody(schema)
+ * when registering the route; Express later calls the inner (req, res, next).
+ *
+ * Reading keeps the folder name `middlewares/` (plural) from earlier lessons.
+ */
+
+/**
+ * Validate req.body with schema.safeParse.
+ * Fail → 400 + Zod issues. Success → replace req.body with parsed data, then next().
+ *
+ * @param {import('zod').ZodType} schema
+ * @returns {import('express').RequestHandler}
  */
 export function validateBody(schema) {
-    // A middleware function always return either a  function with 3 arguments (req, res, next) or a promise with the same
     return (req, res, next) => {
-        // Zod validates the data and returns a result object with the data and an error object if the validation fails
-        //This also strips the data of any unknown properties
+        // safeParse never throws — check result.success instead of try/catch
         const result = schema.safeParse(req.body);
-        // If the validation fails, return a 400 status code with the error message and the issues
         if (!result.success) {
             res.status(400).json({
-                error: "Validation failed",
+                error: 'Validation failed',
                 issues: result.error.issues,
             });
             return;
         }
 
-        // If the validation succeeds, set the request body to the validated data
+        // Parsed data is typed/stripped (unknown keys removed by Zod object schemas)
         req.body = result.data;
-        // Call the next middleware function or the route handler
         next();
     };
 }
 
 /**
- * Validate the request query against the given schema
- * @param {import('zod').ZodType} schema - The schema to validate the request query against
- * @returns {import('express').RequestHandler} - The middleware function
+ * Same idea as validateBody, but for req.query (list filters, search, …).
+ *
+ * @param {import('zod').ZodType} schema
+ * @returns {import('express').RequestHandler}
  */
 export function validateQuery(schema) {
     return (req, res, next) => {
-        // Zod validates the data and returns a result object with the data and an error object if the validation fails
-        //This also strips the data of any unknown properties
         const result = schema.safeParse(req.query);
-        // If the validation fails, return a 400 status code with the error message and the issues
         if (!result.success) {
             res.status(400).json({
-                error: "Validation failed",
+                error: 'Validation failed',
                 issues: result.error.issues,
             });
             return;
         }
 
-        // Express 5 exposes req.query through a getter, so replace it on this request
-        Object.defineProperty(req, "query", {
+        // Express 5 exposes req.query through a getter — plain assignment can fail.
+        // defineProperty replaces the value on *this* request object.
+        Object.defineProperty(req, 'query', {
             value: result.data,
             writable: true,
             configurable: true,
             enumerable: true,
         });
-        // Call the next middleware function or the route handler
         next();
     };
 }
