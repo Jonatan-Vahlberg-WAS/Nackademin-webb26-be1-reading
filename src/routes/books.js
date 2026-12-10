@@ -15,16 +15,16 @@ import {
 
 /**
  * Books router — café parallel: menuRoutes mounted at /menu.
- * Mounted at `/api/v1/books` in app.js, so `router.get('/')` → `GET /api/v1/books`.
+ * Mounted at `/api/v1/books` in app.js.
  *
- * Lesson 3 adds: list filters via req.query, Zod schemas, validateBody/validateQuery.
+ * Lesson 4: list / get / create await the Mongo-backed store.
+ * PUT / DELETE still call the in-memory helpers (homework moves those too).
  */
 const router = Router();
 
 // GET /api/v1/books — list + optional filters (café: minPrice/maxPrice; we use author/search)
-// validateQuery runs first: bad query → 400 + issues; good query → typed req.query
-router.get('/', validateQuery(bookQuerySchema), (req, res) => {
-    let books = getBooks();
+router.get('/', validateQuery(bookQuerySchema), async (req, res) => {
+    let books = await getBooks();
 
     // Exact author match (case-insensitive). Café filters on numeric price instead.
     if (req.query.author) {
@@ -41,10 +41,9 @@ router.get('/', validateQuery(bookQuerySchema), (req, res) => {
     res.status(200).json(books);
 });
 
-// GET /api/v1/books/:id — one book; :id is a path param → req.params.id (string)
-router.get('/:id', (req, res) => {
-    const id = parseInt(req.params.id, 10);
-    const book = getBookById(id);
+// GET /api/v1/books/:id — :id is the MongoDB `_id` string from create
+router.get('/:id', async (req, res) => {
+    const book = await getBookById(req.params.id);
     if (book) {
         res.status(200).json(book);
     } else {
@@ -52,15 +51,14 @@ router.get('/:id', (req, res) => {
     }
 });
 
-// POST /api/v1/books — create; body validated by Zod before this handler runs
-router.post('/', validateBody(createBookSchema), (req, res) => {
-    // req.body is already the parsed/stripped object from validateBody
-    const book = createBook(req.body);
+// POST /api/v1/books — create in Mongo; body already Zod-parsed
+router.post('/', validateBody(createBookSchema), async (req, res) => {
+    const book = await createBook(req.body);
     res.status(201).json(book);
 });
 
-// PUT /api/v1/books/:id — update fields (café along often uses PATCH for partial)
-// updateBookSchema allows partial bodies but requires at least one field
+// PUT /api/v1/books/:id — still in-memory store (homework → driver)
+// Café along often uses PATCH; reading keeps PUT from earlier lessons.
 router.put('/:id', validateBody(updateBookSchema), (req, res) => {
     const id = parseInt(req.params.id, 10);
     const book = updateBook(id, req.body);
@@ -71,7 +69,7 @@ router.put('/:id', validateBody(updateBookSchema), (req, res) => {
     }
 });
 
-// DELETE /api/v1/books/:id — 204 No Content on success (empty body is normal)
+// DELETE /api/v1/books/:id — still in-memory store (homework → driver)
 router.delete('/:id', (req, res) => {
     const id = parseInt(req.params.id, 10);
     const success = deleteBook(id);

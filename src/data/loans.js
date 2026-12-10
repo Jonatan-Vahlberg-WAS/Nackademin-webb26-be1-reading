@@ -1,6 +1,6 @@
 /**
- * In-memory store for loans (homework facit — café parallel: orderStore /orders).
- * Same idea as books.js: array + auto-increment id, wiped on process restart.
+ * In-memory store for loans (café parallel: orderStore /orders).
+ * Lesson 4 along leaves this in memory — homework moves it to Mongo (collection e.g. `loans`).
  */
 
 const loans = [

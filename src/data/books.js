@@ -1,80 +1,84 @@
 /**
- * In-memory "database" for books.
- * Data lives only in this process — restarting the server resets the list.
- * Café parallel: menuStore.js (same store pattern, different domain).
+ * Books store — lesson 4 along: list / get / create via the official MongoDB driver.
+ * Café parallel: menuStore.js → collection `menuItems` with listItems / getItemById / createItem.
+ *
+ * Reading collection name: `books` in database `library` (café: `menuItems` in `cafe`).
+ * Path ids are MongoDB `_id` strings after create — copy `_id` from the POST response.
+ *
+ * updateBook / deleteBook below are still in-memory (homework moves them to the driver).
+ * Loans / reviews stores stay in-memory until that same homework.
  */
 
-const books = [
-    { id: 1, title: 'The Great Gatsby', author: 'F. Scott Fitzgerald' },
-    { id: 2, title: '1984', author: 'George Orwell' },
-    { id: 3, title: 'To Kill a Mockingbird', author: 'Harper Lee' },
-    { id: 4, title: 'The Catcher in the Rye', author: 'J.D. Salinger' },
-    { id: 5, title: 'Pride and Prejudice', author: 'Jane Austen' },
-    { id: 6, title: 'The Hobbit', author: 'J.R.R. Tolkien' },
-    { id: 7, title: 'The Lord of the Rings', author: 'J.R.R. Tolkien' },
-    { id: 8, title: 'The Wizard of Oz', author: 'L. Frank Baum' },
-    { id: 9, title: 'The Great Gatsby', author: 'F. Scott Fitzgerald' },
-    { id: 10, title: '1984', author: 'George Orwell' },
-];
+import { ObjectId } from 'mongodb';
+import { getDb } from '../db/connect.js';
 
-// Next free numeric id for createBook (seeded above with 1–10).
-let nextId = 11;
-
-/**
- * Get all books (list filtering via query happens in the books router).
- * @returns {Array<Object>}
- */
-export function getBooks() {
-    return books;
+function books() {
+    return getDb().collection('books');
 }
 
 /**
- * Find one book by numeric id.
+ * List every book document (router may still filter in JS on author/search).
+ * @returns {Promise<Array<Object>>}
+ */
+export async function getBooks() {
+    return books().find({}).toArray();
+}
+
+/**
+ * Find one book by MongoDB `_id` string.
+ * @param {string} id
+ * @returns {Promise<Object|null>}
+ */
+export async function getBookById(id) {
+    if (!ObjectId.isValid(id)) {
+        return null;
+    }
+    return books().findOne({ _id: new ObjectId(id) });
+}
+
+/**
+ * Insert a book document. Returns the stored shape including `_id`.
+ * @param {{ title: string, author: string }} book
+ * @returns {Promise<Object>}
+ */
+export async function createBook({ title, author }) {
+    const doc = { title, author };
+    const result = await books().insertOne(doc);
+    return { _id: result.insertedId, title, author };
+}
+
+// ---------------------------------------------------------------------------
+// Still in-memory — homework: swap these for findOneAndUpdate / deleteOne
+// (café along leaves update/delete for the same homework step).
+// ---------------------------------------------------------------------------
+
+/** @type {Array<Object>} */
+const memoryBooks = [];
+
+/**
+ * Partial update against the leftover in-memory list (not Mongo — yet).
  * @param {number} id
+ * @param {Object} book
  * @returns {Object|null}
  */
-export function getBookById(id) {
-    return books.find((book) => book.id === id) || null;
-}
-
-/**
- * Create a book and push it into the in-memory array.
- * @param {{ title: string, author: string }} book
- * @returns {Object} The created book including its new id
- */
-export function createBook(book) {
-    // Keep nextId ahead of any existing id (safe if the array was edited manually).
-    nextId = Math.max(...books.map((b) => b.id)) + 1;
-    const newBook = { id: nextId, ...book };
-    books.push(newBook);
-    return newBook;
-}
-
-/**
- * Update fields on an existing book. The path id always wins over body.id.
- * @param {number} id - Id from the URL
- * @param {Object} book - Fields from the request body (may be partial after Zod)
- * @returns {Object|null} Updated book, or null if id was not found
- */
 export function updateBook(id, book) {
-    const index = books.findIndex((b) => b.id === id);
+    const index = memoryBooks.findIndex((b) => b.id === id);
     if (index !== -1) {
-        // Keep the URL id — never overwrite it with a counter or body field.
-        books[index] = { ...books[index], ...book, id };
-        return books[index];
+        memoryBooks[index] = { ...memoryBooks[index], ...book, id };
+        return memoryBooks[index];
     }
     return null;
 }
 
 /**
- * Remove a book by id.
+ * Delete from the leftover in-memory list (not Mongo — yet).
  * @param {number} id
- * @returns {boolean} true if something was deleted, false if not found
+ * @returns {boolean}
  */
 export function deleteBook(id) {
-    const index = books.findIndex((b) => b.id === id);
+    const index = memoryBooks.findIndex((b) => b.id === id);
     if (index !== -1) {
-        books.splice(index, 1);
+        memoryBooks.splice(index, 1);
         return true;
     }
     return false;

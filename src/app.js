@@ -9,16 +9,15 @@ import { openingHoursRouter } from './routes/openingHours.js';
 
 /**
  * Build the Express application (routes + middleware) without listening.
- * Listening happens in index.js so tests (later) can import createApp alone.
+ * Listening happens in index.js *after* connectDb() (lesson 4).
  *
- * Lesson 3 end state — café parallels (same ideas, bibliotek domain):
- *   /health                         → /health
- *   /opening-hours                  → /api/v1/opening-hours   (route file)
- *   /menu CRUD (+ query filters)    → /api/v1/books           (route file + Zod)
- *   /menu/:menuId/reviews           → /api/v1/books/:bookId/reviews  (homework facit)
- *   /orders                         → /api/v1/loans           (carried from L2)
+ * Lesson 4 end state — café parallels (same ideas, bibliotek domain):
+ *   connectDb / getDb                 → src/db/connect.js (native driver)
+ *   menu list/get/create → Mongo      → books list/get/create → collection `books`
+ *   menu update/delete (homework)     → books update/delete still in-memory here
+ *   other stores (homework)           → loans / reviews still in-memory here
  *
- * Reading keeps an `/api/v1` prefix for resources; only /health stays at the root.
+ * HTTP surface from lesson 3 is unchanged (Zod, routers, `/api/v1` prefix).
  *
  * @returns {express.Application}
  */
