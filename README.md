@@ -1,25 +1,40 @@
 # Library API
 
-A simple library management system built with Node.js and Express@5. This repo serves as a code reading exercise.
+A simple library management API built with Node.js and Express 5. This is the **reading** repo for Backend 1 — commented reference code you open per lesson branch (not the café write-along).
 
-## Starting the server
-1. Copy the .env.example file to .env and fill in the values.
-2. Install the dependencies
-3. Start the server
+## Lesson branches
+
+| Branch | Meaning |
+|---|---|
+| `lesson-1` | End of lesson 1 |
+| `lesson-2` | End of lesson 2 (this tip: Express + books CRUD + opening-hours + loans homework facit) |
+| `lesson-3` | End of lesson 3 (built on top of `lesson-2`) |
+
 ```bash
-npm install
-npm run dev # starts the server on port 3000 with wathc
+git fetch
+git switch lesson-2
 ```
 
-## Code reading
-This repository will be split into lesson based branches. The code will be commented to the best of my ability to help you understand the code.
+## Starting the server
 
+1. Copy `.env.example` to `.env` and adjust values if you want.
+2. Install and run:
 
-### Code explenations
-- src folder - contains all our code.
-- .env - contains all our environment variables.
-- `src/config/env.js` - contains the code to load the environment variables from the .env file.
-- `src/index.js` - contains the code to start the server. When introduced.
-- `package.json` - contains the node configuration for the project. Example being scripts and dependencies.
+```bash
+npm install
+npm run dev
+```
 
-Other code will have inline comments to help you understand the code.
+`npm run dev` starts with `--watch` and loads `.env` via Node’s `--env-file`.
+
+## Code map (lesson 2)
+
+- `src/index.js` — process entry; creates the app and `listen`s
+- `src/app.js` — Express app: middleware, health, opening-hours, books CRUD, mounts loans
+- `src/config/env.js` — required env vars → `env` object
+- `src/middlewares/logger.js` — request logger middleware
+- `src/data/books.js` — in-memory books store (café: menu)
+- `src/data/loans.js` — in-memory loans store (café: orders / homework)
+- `src/routes/loans.js` — loans `GET`/`POST` router mounted at `/api/v1/loans`
+
+Inline comments in the source explain the “why”, not only the “what”.

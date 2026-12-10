@@ -1,4 +1,8 @@
-
+/**
+ * In-memory "database" for books.
+ * Data lives only in this process — restarting the server resets the list.
+ * Café parallel: menuStore.js (same store pattern, different domain).
+ */
 
 const books = [
     { id: 1, title: 'The Great Gatsby', author: 'F. Scott Fitzgerald' },
@@ -13,65 +17,65 @@ const books = [
     { id: 10, title: '1984', author: 'George Orwell' },
 ];
 
+// Next free numeric id for createBook (seeded above with 1–10).
 let nextId = 11;
 
 /**
- * Get all books
- * @returns {Array<Object>} - An array of book objects
+ * Get all books (full list, no filtering yet — that arrives in a later lesson).
+ * @returns {Array<Object>}
  */
 export function getBooks() {
     return books;
 }
 
 /**
- * Get a book by its id
- * @param {number} id - The id of the book to get
- * @returns {Object|null} - A book object or null if not found
+ * Find one book by numeric id.
+ * @param {number} id
+ * @returns {Object|null}
  */
 export function getBookById(id) {
-    return books.find(book => book.id === id) || null;
+    return books.find((book) => book.id === id) || null;
 }
 
 /**
- * Create a new book
- * @param {Object} book - The book object to create
- * @returns {Object} - The created book object
+ * Create a book and push it into the in-memory array.
+ * @param {{ title: string, author: string }} book
+ * @returns {Object} The created book including its new id
  */
 export function createBook(book) {
-    nextId = Math.max(...books.map(book => book.id)) + 1;
+    // Keep nextId ahead of any existing id (safe if the array was edited manually).
+    nextId = Math.max(...books.map((b) => b.id)) + 1;
     const newBook = { id: nextId, ...book };
     books.push(newBook);
     return newBook;
 }
 
 /**
- * Update a book by its id
- * @param {number} id - The id of the book to update
- * @param {Object} book - The book object to update
- * @returns {Object|null} - The updated book object or null if not found
+ * Replace title/author on an existing book. The path id always wins over body.id.
+ * @param {number} id - Id from the URL
+ * @param {{ title: string, author: string }} book - Fields from the request body
+ * @returns {Object|null} Updated book, or null if id was not found
  */
 export function updateBook(id, book) {
-    const index = books.findIndex(book => book.id === id);
-    // Book found, update it
+    const index = books.findIndex((b) => b.id === id);
     if (index !== -1) {
-        books[index] = { id: nextId, ...book };
+        // Keep the URL id — never overwrite it with a counter or body field.
+        books[index] = { ...books[index], ...book, id };
         return books[index];
     }
-    // Book not found, return null
     return null;
-}   
+}
 
 /**
- * Delete a book by its id
- * @param {number} id - The id of the book to delete
+ * Remove a book by id.
+ * @param {number} id
+ * @returns {boolean} true if something was deleted, false if not found
  */
 export function deleteBook(id) {
-    const index = books.findIndex(book => book.id === id);
-    // Book found, delete it
+    const index = books.findIndex((b) => b.id === id);
     if (index !== -1) {
         books.splice(index, 1);
         return true;
     }
-    // Book not found, return false
     return false;
 }
